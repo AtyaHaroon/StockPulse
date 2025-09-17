@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockPulse - Stock Price Anomaly Tracker</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+<!-- Vendor JS (stay on CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Three.js (CDN) first -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/regression@2.0.1/dist/regression.min.js"></script>
+    <!-- Three.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Fullscreen Background Canvas for Three.js animation -->
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-img">
+            <i class="bi bi-currency-dollar"></i>
+          </div>
+          <h2>StockPulse</h2>
+        </div>
+        <button class="close-sidebar" id="closeSidebar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <ul class="sidebar-nav">
+        <li>
+          <a href="#about"><i class="bi bi-info-circle me-2"></i>About</a>
+        </li>
+        <li>
+          <a href="#ml"><i class="bi bi-cpu me-2"></i>ML Features</a>
+        </li>
+        <li>
+          <a href="#prediction"
+            ><i class="bi bi-graph-up-arrow me-2"></i>Prediction</a
+          >
+        </li>
+        <li>
+          <a href="#demo"><i class="bi bi-bar-chart-line me-2"></i>Analytics</a>
+        </li>
+        <li>
+          <a href="#"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+        </li>
+        <li>
+          <a href="#"><i class="bi bi-briefcase me-2"></i>Portfolio</a>
+        </li>
+        <li>
+          <a href="#"><i class="bi bi-gear me-2"></i>Settings</a>
+        </li>
+      </ul>
+
+      <div class="sidebar-auth">
+        <a href="#" class="auth-btn signin"
+          ><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</a
+        >
+        <a href="#" class="auth-btn signup"
+          ><i class="bi bi-person-plus me-2"></i>Sign Up</a
+        >
+      </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Fixed Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+      <div class="container">
+        <div class="logo">
+          <div class="logo-img"><i class="bi bi-graph-up-arrow"></i></div>
+          <h1>StockPulse</h1>
+        </div>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          id="sidebarToggle"
+          aria-label="Toggle sidebar"
+        >
+          <i class="bi bi-list"></i>
+        </button>
+
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#about">About</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#news">News</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#ml">ML Features</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#prediction">Prediction</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#demo">Analytics</a>
+            </li>
+          </ul>
+
+          <div class="auth-buttons">
+            <a href="#" class="auth-btn signin"
+              ><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</a
+            >
+            <a href="#" class="auth-btn signup"
+              ><i class="bi bi-person-plus me-2"></i>Sign Up</a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Fixed Ticker Tape -->
+    <div class="ticker-tape">
+      <div class="ticker-content">
+        <i class="bi bi-currency-dollar"></i> AAPL: 178.23 ▲ 1.2% &nbsp; |
+        &nbsp; MSFT: 337.69 ▲ 0.8% &nbsp; | &nbsp; GOOGL: 139.22 ▼ 0.5% &nbsp; |
+        &nbsp; AMZN: 145.18 ▲ 2.1% &nbsp; | &nbsp; TSLA: 240.45 ▼ 1.7% &nbsp; |
+        &nbsp; NVDA: 430.08 ▲ 3.4% &nbsp; | &nbsp;
+      </div>
+    </div>
+    <canvas id="bg3d"></canvas>
+
+    <div class="container">
+      <div class="hero">
+        <h2><i class="bi bi-robot me-2"></i>AI-Powered Stock Analytics</h2>
+        <p>
+          StockPulse leverages cutting-edge Machine Learning algorithms to
+          detect anomalies, predict trends, and identify unusual patterns in
+          stock market data.
+        </p>
+        <div>
+          <a href="#prediction" class="btn"
+            ><i class="bi bi-stars me-2"></i>Predict Trends</a
+          >
+          <a href="#demo" class="btn btn-outline"
+            ><i class="bi bi-graph-up me-2"></i>View Analytics</a
+          >
+        </div>
+      </div>
+
+         <section id="3d-visualization">
+        <div class="section-title">
+          <h2>
+            <i class="bi bi-bar-chart-steps me-2"></i>3D Stock Visualizations
+          </h2>
+          <p>Interactive 3D candlestick charts with animated visualizations</p>
+        </div>
+        <div class="row">
+          <div class="col-12 col-lg-6">
+            <div class="visualization-container">
+              <div id="candlestick3d"></div>
+              <div class="visualization-controls  d-flex justify-content-center  gap-2 ">
+                <button id="rotateView">
+                  <i class="bi bi-arrow-repeat me-1"></i>Rotate
+                </button>
+                <button id="zoomIn">
+                  <i class="bi bi-zoom-in me-1"></i>Zoom In
+                </button>
+                <button id="zoomOut">
+                  <i class="bi bi-zoom-out me-1"></i>Zoom Out
+                </button>
+                <button id="resetView">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6 ">
+            <div class="analytics-grid">
+              <div class="analytics-card mt-3">
+                <h4>Current Price</h4>
+                <div class="analytics-value">$178.23</div>
+                <div class="analytics-change up">
+                  <i class="bi bi-caret-up-fill me-1"></i>+1.2% ($2.15)
+                </div>
+              </div>
+              <div class="analytics-card mt-3">
+                <h4>Volume</h4>
+                <div class="analytics-value">65.4M</div>
+                <div class="analytics-change up">
+                  <i class="bi bi-caret-up-fill me-1"></i>+12.8% vs avg
+                </div>
+              </div>
+              <div class="analytics-card">
+                <h4>Market Cap</h4>
+                <div class="analytics-value">$2.81T</div>
+                <div class="analytics-change up">
+                  <i class="bi bi-caret-up-fill me-1"></i>+3.4% YTD
+                </div>
+              </div>
+              <div class="analytics-card">
+                <h4>Anomaly Score</h4>
+                <div class="analytics-value">0.23</div>
+                <div class="analytics-change down">
+                  <i class="bi bi-caret-down-fill me-1"></i>-0.07 from yesterday
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="about">
+        <div class="section-title">
+          <h2><i class="bi bi-cpu me-2"></i>Machine Learning Powered</h2>
+          <p>
+            Advanced algorithms for accurate financial forecasting and anomaly
+            detection
+          </p>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-4">
+            <div class="feature-card h-100">
+              <div class="feature-icon"><i class="bi bi-robot"></i></div>
+              <h3>AI Algorithms</h3>
+              <p>
+                Utilizes Isolation Forest, SVM, and LSTM neural networks for
+                detecting anomalies and predicting market movements.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-4">
+            <div class="feature-card h-100">
+              <div class="feature-icon"><i class="bi bi-kanban"></i></div>
+              <h3>Feature Engineering</h3>
+              <p>
+                Advanced feature extraction including volatility indicators,
+                moving averages, and momentum oscillators.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-4">
+            <div class="feature-card h-100">
+              <div class="feature-icon"><i class="bi bi-magic"></i></div>
+              <h3>Predictive Analytics</h3>
+              <p>
+                Time-series forecasting using ARIMA and Prophet models to
+                predict future stock performance.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+   
+        <!-- Prediction Section -->
+      <section id="prediction">
+        <div class="section-title">
+          <h2><i class="bi bi-bullseye"></i>Stock Prediction</h2>
+          <p>
+            Select a company and time horizon to generate AI-powered predictions
+          </p>
+        </div>
+
+        <div class="prediction-controls">
+          <select class="algorithm-select" id="companySelect">
+            <option value="apple">Apple (AAPL)</option>
+            <option value="google">Google (GOOGL)</option>
+            <option value="amazon">Amazon (AMZN)</option>
+            <option value="microsoft">Microsoft (MSFT)</option>
+            <option value="tesla">Tesla (TSLA)</option>
+          </select>
+
+          <select class="algorithm-select" id="algorithmSelect">
+            <option value="arima">ARIMA</option>
+            <option value="lstm">LSTM Neural Network</option>
+            <option value="prophet">Facebook Prophet</option>
+          </select>
+
+          <select class="algorithm-select" id="timeframeSelect">
+            <option value="7">7 Days</option>
+            <option value="30">30 Days</option>
+            <option value="90">90 Days</option>
+          </select>
+
+          <button class="btn" id="predictBtn">
+            <i class="bi bi-lightning-charge me-2"></i>Generate Prediction
+          </button>
+        </div>
+
+        <!-- Prediction Chart Container -->
+        <div class="chart-container mt-4">
+          <canvas id="predictionChart"></canvas>
+        </div>
+      </section>
+
+      <section id="ml">
+        <div class="section-title">
+          <h2>
+            <i class="bi bi-gear-wide-connected me-2"></i>ML-Powered Features
+          </h2>
+          <p>Leveraging data science for intelligent stock analysis</p>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-4">
+            <div class="feature-card h-100">
+              <div class="feature-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+              </div>
+              <h3>Trend Prediction</h3>
+              <p>
+                Machine learning models analyze historical patterns to forecast
+                short and long-term market trends with high accuracy.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-4">
+            <div class="feature-card h-100">
+              <div class="feature-icon">
+                <i class="bi bi-shield-exclamation"></i>
+              </div>
+              <h3>Risk Detection</h3>
+              <p>
+                AI algorithms identify potential risk factors and market
+                volatilities before they impact your portfolio.
+              </p>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-4">
+            <div class="feature-card h-100">
+              <div class="feature-icon"><i class="bi bi-repeat"></i></div>
+              <h3>Algorithmic Trading</h3>
+              <p>
+                Automated trading strategies based on ML predictions and
+                real-time market data analysis.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <section id="demo">
+        <div class="section-title">
+          <h2><i class="bi bi-graph-up-arrow me-2"></i>Analytics Dashboard</h2>
+          <p>Real-time market analytics and performance metrics</p>
+        </div>
+
+        <div class="chart-container">
+          <canvas id="anomalyChart"></canvas>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-md-6">
+            <div class="chart-container">
+              <canvas id="volumeChart"></canvas>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="chart-container">
+              <canvas id="performanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer>
+      <p>© 2023 StockPulse - Data Science Dominion Project</p>
+      <p>AI-Powered Stock Price Anomaly Detection & Prediction System</p>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- Custom JS Files -->
+    <script src="js/background.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/3d-visualization.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/predictions.js"></script>
+
+    <script>
+  // Initialize everything when the page loads
+  document.addEventListener("DOMContentLoaded", function () {
+    initBackground();
+    initCandlestick3D();
+    initCharts();
+  });
+</script>
+  </body>
+</html>
